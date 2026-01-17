@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>九州城郭制覇クエスト</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel (for JSX) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+        body { font-family: 'Noto Sans JP', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-neutral-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const IconTrophy = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>;
+        const IconCalendar = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>;
+        const IconCheckCircle = () => <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
+        const IconCircle = () => <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/></svg>;
+        const IconInfo = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>;
+        const IconNavigation = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>;
+
+        const scheduleData = [
+          {
+            day: "1/15",
+            title: "1日目：福岡スタート",
+            description: "福岡空港から開始。山城の閉館時間を優先したルートです。",
+            spots: [
+              { id: "ono", name: "大野城", type: "castle", stamp: "大野城心のふるさと館 (9:00-19:00)", note: "続100名城" },
+              { id: "mizuki", name: "水城", type: "castle", stamp: "水城館 (9:00-16:30)", note: "続100名城" },
+              { id: "fukuoka", name: "福岡城", type: "castle", stamp: "鴻臚館跡展示館 (9:00-16:30)", note: "100名城。時間外はスタンプ台あり" }
+            ]
+          },
+          {
+            day: "1/16",
+            title: "2日目：豊前・豊後エリア",
+            description: "大分方面へ移動。一気に4城を攻略しました。",
+            spots: [
+              { id: "kokura", name: "小倉城", type: "castle", stamp: "しろテラス (9:00-19:00)", note: "続100名城" },
+              { id: "nakatsu", name: "中津城", type: "castle", stamp: "天守内売店 (9:00-17:00)", note: "続100名城" },
+              { id: "funai", name: "府内城", type: "castle", stamp: "大分市役所本庁舎1階 受付 (8:30-17:15)", note: "100名城" },
+              { id: "usuki", name: "臼杵城", type: "castle", stamp: "観光交流プラザ (9:00-18:00)", note: "続100名城" }
+            ]
+          },
+          {
+            day: "1/17",
+            title: "3日目：阿蘇・絶景ドライブ",
+            description: "佐伯・竹田の城を巡り、明日に備えて延岡へ移動しました。",
+            spots: [
+              { id: "saiki", name: "佐伯城", type: "castle", stamp: "佐伯市歴史資料館 (9:00-17:00)", note: "続100名城" },
+              { id: "oka", name: "岡城", type: "castle", stamp: "岡城跡総受付 (9:00-17:00)", note: "100名城" }
+            ]
+          },
+          {
+            day: "1/18",
+            title: "4日目：日向路の攻略",
+            description: "高千穂をスキップし、延岡から宮崎を南下します。",
+            spots: [
+              { id: "nobeoka", name: "延岡城", type: "castle", stamp: "延岡駅観光案内所 (9:00-17:00)", note: "続100名城。延岡駅から徒歩圏内" },
+              { id: "sadowara", name: "佐土原城", type: "castle", stamp: "城の駅 佐土原いろは館 (9:00-18:00)", note: "続100名城。日曜は資料館「鶴松館」も開館" }
+            ]
+          },
+          {
+            day: "1/19",
+            title: "5日目：南九州（月曜対策）",
+            description: "月曜でもスタンプ押印可能な窓口を優先して回ります。",
+            spots: [
+              { id: "obi", name: "飫肥城", type: "castle", stamp: "飫肥城由緒施設チケット販売所 (9:00-17:00)", note: "100名城。月曜もスタンプ可" },
+              { id: "shibushi", name: "志布志城", type: "castle", stamp: "志布志駅観光案内所 (9:00-18:00)", note: "続100名城" },
+              { id: "kagoshima", name: "鹿児島城", type: "castle", stamp: "鹿児島まち歩き観光ステーション (9:00-18:00)", note: "100名城。月曜は黎明館休館のため注意" }
+            ]
+          },
+          {
+            day: "1/20",
+            title: "6日目：薩摩から肥後へ（強行軍）",
+            description: "最も走行距離の長い日。火曜開館の施設を確実に攻略します。",
+            spots: [
+              { id: "chiran", name: "知覧城", type: "castle", stamp: "ミュージアム知覧 (9:00-17:00)", note: "続100名城。火曜開館（水曜休館）" },
+              { id: "yatsushiro", name: "八代城", type: "castle", stamp: "市立博物館未来の森ミュージアム (9:00-17:00)", note: "続100名城" },
+              { id: "hitoyoshi", name: "人吉城", type: "castle", stamp: "人吉城歴史館 (9:00-17:00)", note: "100名城。火曜開館（月曜休館）" }
+            ]
+          },
+          {
+            day: "1/21",
+            title: "7日目：肥後の名城",
+            description: "熊本を象徴する2城を巡ります。",
+            spots: [
+              { id: "kumamoto", name: "熊本城", type: "castle", stamp: "熊本城各券売所 (9:00-17:00)", note: "100名城" },
+              { id: "kikuchi", name: "鞠智城", type: "castle", stamp: "温故創生館 (9:30-17:15)", note: "続100名城" }
+            ]
+          },
+          {
+            day: "1/22",
+            title: "8日目：筑後・肥前へ",
+            description: "佐賀方面へ北上。古代から中世の拠点を巡ります。",
+            spots: [
+              { id: "kurume", name: "久留米城", type: "castle", stamp: "篠山神社社務所 (9:00-17:00)", note: "続100名城" },
+              { id: "kii", name: "基肄城", type: "castle", stamp: "JR基山駅観光案内所 (9:00-17:00)", note: "続100名城" },
+              { id: "yoshinogari", name: "吉野ヶ里", type: "castle", stamp: "東口・北口案内所 (9:00-17:00)", note: "100名城" }
+            ]
+          },
+          {
+            day: "1/23",
+            title: "9日目：肥前三城",
+            description: "佐賀県内の拠点を一気に回ります。",
+            spots: [
+              { id: "saga", name: "佐賀城", type: "castle", stamp: "本丸歴史館 (9:30-18:00)", note: "100名城" },
+              { id: "karatsu", name: "唐津城", type: "castle", stamp: "天守閣入口 (9:00-17:00)", note: "続100名城" }
+            ]
+          },
+          {
+            day: "1/24",
+            title: "10日目：松浦党の城と五島へ",
+            description: "本土側の城を攻略し、フェリーで五島へ渡ります。",
+            spots: [
+              { id: "nagoya", name: "名護屋城", type: "castle", stamp: "名護屋城博物館 (9:00-17:00)", note: "100名城" },
+              { id: "hirado", name: "平戸城", type: "castle", stamp: "平戸城受付 (8:30-17:30)", note: "100名城" }
+            ]
+          },
+          {
+            day: "1/25",
+            title: "11日目：離島の城",
+            description: "五島の福江城を攻略し、夕方の便で長崎・島原方面へ。",
+            spots: [
+              { id: "fukue", name: "福江城", type: "castle", stamp: "五島市観光協会 (8:30-17:30)", note: "続100名城。福江港ターミナル内" }
+            ]
+          },
+          {
+            day: "1/26",
+            title: "12日目：島原・天草一揆の舞台",
+            description: "原城と島原城を攻略後、福岡へ戻りレンタカーを返却します。",
+            spots: [
+              { id: "hara", name: "原城", type: "castle", stamp: "有馬キリシタン遺産記念館 (9:00-18:00)", note: "100名城。月曜開館（木曜休館）" },
+              { id: "shimabara", name: "島原城", type: "castle", stamp: "天守閣入口 (9:00-17:30)", note: "続100名城" }
+            ]
+          },
+          {
+            day: "1/27",
+            title: "13日目：対馬・古代の要塞",
+            description: "博多港からフェリーで対馬へ。金田城を攻略します。",
+            spots: [
+              { id: "kaneda", name: "金田城", type: "castle", stamp: "観光情報館 ふれあい処つしま (8:45-17:30)", note: "続100名城。登山が必要なため時間に注意" }
+            ]
+          },
+          {
+            day: "1/28",
+            title: "14日目：予備日",
+            description: "天候不良や欠航に備えたバッファ日として設定。",
+            spots: [
+              { id: "buffer", name: "予備日・調整", type: "nature", stamp: "状況に合わせて行動", note: "金田城未達の場合は本日実施" }
+            ]
+          },
+          {
+            day: "1/29",
+            title: "最終日：完遂",
+            description: "福岡から東京への帰路につきます。",
+            spots: [
+              { id: "finish", name: "福岡空港", type: "nature", stamp: "全行程終了", note: "お疲れ様でした！" }
+            ]
+          }
+        ];
+
+        function App() {
+          const [completed, setCompleted] = useState({});
+          const [activeDay, setActiveDay] = useState(0);
+
+          useEffect(() => {
+            const saved = localStorage.getItem('kyushu-castle-quest-final');
+            if (saved) {
+              try { setCompleted(JSON.parse(saved)); } catch (e) {}
+            }
+          }, []);
+
+          const toggleComplete = (id) => {
+            const newState = { ...completed, [id]: !completed[id] };
+            setCompleted(newState);
+            localStorage.setItem('kyushu-castle-quest-final', JSON.stringify(newState));
+          };
+
+          const totalSpots = scheduleData.reduce((acc, day) => acc + day.spots.length, 0);
+          const completedCount = Object.values(completed).filter(Boolean).length;
+          const progressPercent = Math.round((completedCount / totalSpots) * 100);
+
+          const openGoogleMaps = (name) => {
+            const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
+            window.open(url, '_blank');
+          };
+
+          return (
+            <div className="min-h-screen pb-10">
+              <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-neutral-200">
+                <div className="max-w-3xl mx-auto px-4 py-5 flex flex-col gap-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-indigo-700">
+                      <IconTrophy />
+                      <h1 className="text-xl font-black tracking-tight uppercase">九州城郭制覇クエスト</h1>
+                    </div>
+                    <div className="text-xs font-black bg-indigo-600 text-white px-3 py-1 rounded-full shadow-sm">
+                      JAN 15 - 29
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-[10px] font-black text-neutral-400 uppercase tracking-widest">
+                      <span>Castle Progress</span>
+                      <span>{completedCount} / {totalSpots} Completed</span>
+                    </div>
+                    <div className="w-full h-2.5 bg-neutral-100 rounded-full overflow-hidden border border-neutral-200/50">
+                      <div className="h-full bg-gradient-to-r from-indigo-500 to-indigo-700 transition-all duration-700" style={{ width: `${progressPercent}%` }} />
+                    </div>
+                  </div>
+                </div>
+              </header>
+
+              <main className="max-w-3xl mx-auto px-4 py-8">
+                <div className="flex gap-2 overflow-x-auto pb-6 no-scrollbar -mx-4 px-4">
+                  {scheduleData.map((d, index) => (
+                    <button key={index} onClick={() => setActiveDay(index)} className={`flex-shrink-0 w-14 h-14 rounded-2xl flex flex-col items-center justify-center transition-all border-2 ${activeDay === index ? 'bg-indigo-600 border-indigo-600 text-white shadow-xl scale-105' : 'bg-white border-neutral-200 text-neutral-400'}`}>
+                      <span className="text-[10px] font-bold opacity-70">DAY</span>
+                      <span className="text-sm font-black">{index + 1}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-neutral-200/60 mb-8">
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="bg-indigo-50 p-3 rounded-2xl text-indigo-600"><IconCalendar /></div>
+                    <div>
+                      <span className="text-indigo-600 font-black text-xs uppercase tracking-tighter">Day {activeDay + 1} • {scheduleData[activeDay].day}</span>
+                      <h2 className="text-2xl font-black text-neutral-900 leading-tight">{scheduleData[activeDay].title}</h2>
+                    </div>
+                  </div>
+                  <p className="text-neutral-500 text-sm font-medium leading-relaxed border-l-4 border-indigo-100 pl-4 mb-8">{scheduleData[activeDay].description}</p>
+                  <div className="space-y-5">
+                    {scheduleData[activeDay].spots.map((spot) => (
+                      <div key={spot.id} className={`border-2 rounded-3xl p-5 transition-all ${completed[spot.id] ? 'bg-neutral-50 border-neutral-100' : 'bg-white border-neutral-200'}`}>
+                        <div className="flex items-start gap-5">
+                          <button onClick={() => toggleComplete(spot.id)} className={`mt-1 flex-shrink-0 ${completed[spot.id] ? 'text-indigo-500' : 'text-neutral-300'}`}>
+                            {completed[spot.id] ? <IconCheckCircle /> : <IconCircle />}
+                          </button>
+                          <div className="flex-grow">
+                            <div className="flex flex-wrap items-center gap-2 mb-2">
+                              <h3 className={`font-black text-xl tracking-tight ${completed[spot.id] ? 'text-neutral-400 line-through' : 'text-neutral-900'}`}>{spot.name}</h3>
+                              <span className={`text-[10px] px-2.5 py-0.5 rounded-lg font-black uppercase tracking-widest ${spot.type === 'castle' ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-sky-700'}`}>{spot.type}</span>
+                            </div>
+                            <div className="space-y-2.5">
+                              {spot.stamp && <div className="flex items-start gap-2.5 text-sm font-bold text-neutral-600"><IconInfo /><div className="flex flex-col"><span className="text-[10px] uppercase text-neutral-400 mb-1">Stamp Location</span><span>{spot.stamp}</span></div></div>}
+                              {spot.note && <div className="text-[11px] font-bold bg-orange-50 text-orange-700 p-3 rounded-xl border border-orange-100">{spot.note}</div>}
+                            </div>
+                            <div className="flex gap-3 mt-6">
+                              <button onClick={() => openGoogleMaps(spot.name)} className="flex items-center gap-2 bg-neutral-900 text-white px-5 py-2.5 rounded-2xl text-xs font-black hover:bg-neutral-800"><IconNavigation />VIEW ON MAP</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                   <button disabled={activeDay === 0} onClick={() => setActiveDay(activeDay - 1)} className="py-4 bg-white border-2 border-neutral-200 rounded-3xl text-sm font-black text-neutral-500 disabled:opacity-20 transition-all hover:bg-neutral-50 active:scale-95">PREV DAY</button>
+                   <button disabled={activeDay === scheduleData.length - 1} onClick={() => setActiveDay(activeDay + 1)} className="py-4 bg-indigo-600 border-2 border-indigo-600 text-white rounded-3xl text-sm font-black disabled:opacity-20 transition-all hover:bg-indigo-700 shadow-xl active:scale-95">NEXT DAY</button>
+                </div>
+              </main>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
